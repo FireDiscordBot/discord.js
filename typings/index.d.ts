@@ -6898,6 +6898,7 @@ export interface MessageEmbedThumbnail {
 export interface MessageEmbedVideo {
   url?: string;
   proxyURL?: string;
+  contentType?: string;
   height?: number;
   width?: number;
 }

@@ -169,6 +169,7 @@ class MessageEmbed {
       ? {
           url: data.video.url,
           proxyURL: data.video.proxyURL ?? data.video.proxy_url,
+          contentType: data.video.contentType ?? data.video.content_type,
           height: data.video.height,
           width: data.video.width,
         }
