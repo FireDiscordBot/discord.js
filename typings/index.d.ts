@@ -1846,7 +1846,7 @@ export class Message<Cached extends boolean = boolean> extends Base {
 }
 
 export class MessageActionRow<
-  T extends MessageActionRowComponent | ModalActionRowComponent = MessageActionRowComponent,
+  T extends MessageActionRowComponent | OverflowMenuComponent | ModalActionRowComponent = MessageActionRowComponent,
   U = T extends ModalActionRowComponent ? ModalActionRowComponentResolvable : MessageActionRowComponentResolvable,
   V = T extends ModalActionRowComponent
     ? APIActionRowComponent<APIComponentInModalActionRow>
@@ -6905,7 +6905,6 @@ export type MembershipState = keyof typeof MembershipStates;
 
 export type MessageActionRowComponent =
   | MessageButton
-  | OverflowMenuComponent
   | MessageSelectMenu
   | UserSelectMenu
   | RoleSelectMenu
@@ -6923,6 +6922,7 @@ export type MessageActionRowComponentOptions =
 
 export type MessageActionRowComponentResolvable =
   | MessageActionRowComponent
+  | OverflowMenuComponent
   | MessageActionRowComponentOptions
   | APIComponentInMessageActionRow
   | APIOverflowMenuComponent;
