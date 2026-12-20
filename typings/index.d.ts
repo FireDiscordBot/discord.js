@@ -106,6 +106,7 @@ import {
   InteractionTypes,
   InviteTargetType,
   MembershipStates,
+  MenuActionItemStyles,
   MessageButtonStyles,
   MessageComponentTypes,
   MessageReferenceType,
@@ -159,6 +160,7 @@ import {
   RawMessageButtonInteractionData,
   RawMessageComponentInteractionData,
   RawMessageData,
+  RawMessageMenuActionItemInteractionData,
   RawMessagePayloadData,
   RawMessageReactionData,
   RawMessageSelectMenuInteractionData,
@@ -565,6 +567,23 @@ export class ButtonInteraction<Cached extends CacheType = CacheType> extends Mes
   public inGuild(): this is ButtonInteraction<'raw' | 'cached'>;
   public inCachedGuild(): this is ButtonInteraction<'cached'>;
   public inRawGuild(): this is ButtonInteraction<'raw'>;
+}
+
+export class MenuActionItemInteraction<
+  Cached extends CacheType = CacheType,
+> extends MessageComponentInteraction<Cached> {
+  public constructor(client: Client, data: RawMessageMenuActionItemInteractionData);
+  public readonly component: CacheTypeReducer<
+    Cached,
+    MenuActionItemComponent,
+    APIMenuActionItemComponent,
+    MenuActionItemComponent | APIMenuActionItemComponent,
+    MenuActionItemComponent | APIMenuActionItemComponent
+  >;
+  public componentType: 'MENU_ACTION_ITEM';
+  public inGuild(): this is MenuActionItemInteraction<'raw' | 'cached'>;
+  public inCachedGuild(): this is MenuActionItemInteraction<'cached'>;
+  public inRawGuild(): this is MenuActionItemInteraction<'raw'>;
 }
 
 export type KeyedEnum<K, T> = {
@@ -1532,6 +1551,7 @@ export class Interaction<Cached extends CacheType = CacheType> extends Base {
   public inRawGuild(): this is Interaction<'raw'>;
   public isApplicationCommand(): this is BaseCommandInteraction<Cached>;
   public isButton(): this is ButtonInteraction<Cached>;
+  public isMenuActionItem(): this is MenuActionItemInteraction<Cached>;
   public isCommand(): this is CommandInteraction<Cached>;
   public isAutocomplete(): this is AutocompleteInteraction<Cached>;
   public isContextMenu(): this is ContextMenuInteraction<Cached>;
@@ -1682,6 +1702,7 @@ export type AwaitMessageCollectorOptionsParams<
 
 export interface StringMappedInteractionTypes<Cached extends CacheType = CacheType> {
   BUTTON: ButtonInteraction<Cached>;
+  MENU_ACTION_ITEM: MenuActionItemInteraction<Cached>;
   SELECT_MENU: SelectMenuInteraction<Cached>;
   ACTION_ROW: MessageComponentInteraction<Cached>;
 }
@@ -1692,6 +1713,7 @@ export type MappedInteractionTypes<Cached extends boolean = boolean> = EnumValue
   typeof MessageComponentTypes,
   {
     BUTTON: ButtonInteraction<WrapBooleanCache<Cached>>;
+    MENU_ACTION_ITEM: MenuActionItemInteraction<WrapBooleanCache<Cached>>;
     SELECT_MENU: SelectMenuInteraction<WrapBooleanCache<Cached>>;
     STRING_SELECT: SelectMenuInteraction<WrapBooleanCache<Cached>>;
     ACTION_ROW: MessageComponentInteraction<WrapBooleanCache<Cached>>;
@@ -1714,6 +1736,9 @@ export type MappedInteractionTypes<Cached extends boolean = boolean> = EnumValue
     RADIO_GROUP: never;
     CHECKBOX_GROUP: never;
     CHECKBOX: never;
+    COLLAPSIBLE: never;
+    OVERFLOW_MENU: never;
+    COLOR_PICKER: never;
   }
 >;
 
@@ -1724,7 +1749,8 @@ export type TopLevelMessageComponents =
   | MediaGalleryComponent
   | FileComponent
   | SeparatorComponent
-  | ContainerComponent;
+  | ContainerComponent
+  | CollapsibleComponent;
 
 export type TopLevelMessageComponentOptions =
   | Required<BaseMessageComponentOptions>
@@ -1736,6 +1762,7 @@ export type TopLevelMessageComponentOptions =
       | FileComponentOptions
       | SeparatorComponentOptions
       | ContainerComponentOptions
+      | CollapsibleComponentOptions
     );
 
 export class Message<Cached extends boolean = boolean> extends Base {
@@ -1809,7 +1836,7 @@ export class Message<Cached extends boolean = boolean> extends Base {
   public removeAttachments(): Promise<Message>;
   public forward(channel: Exclude<TextBasedChannelResolvable, PartialGroupDMChannel>): Promise<Message>;
   public reply(options: string | MessagePayload | ReplyMessageOptions): Promise<Message>;
-  public resolveComponent(customId: string): MessageActionRowComponent | null;
+  public resolveComponent(customId: string): MessageActionRowComponent | MenuActionItemComponent | null;
   public startThread(options: StartThreadOptions): Promise<ThreadChannel>;
   public suppressEmbeds(suppress?: boolean): Promise<Message>;
   public toJSON(): unknown;
@@ -2104,6 +2131,263 @@ export class CheckboxComponent extends BaseMessageComponentV2 {
   public toJSON(): APICheckboxComponent;
 }
 
+// TODO: remove when discord-api-types has it
+interface APICollapsibleItem {
+  label: string;
+  description?: string;
+  expanded?: boolean;
+  components: (
+    | APIActionRowComponent<APIComponentInMessageActionRow>
+    | APISectionComponent
+    | APITextDisplayComponent
+    | APIMediaGalleryComponent
+    | APIFileComponent
+    | APISeparatorComponent
+  )[];
+}
+
+// TODO: remove when discord-api-types has it
+interface APICollapsibleComponent {
+  type: MessageComponentTypes.COLLAPSIBLE; // 24
+  id?: number;
+  items: APICollapsibleItem[];
+}
+
+export type CollapsibleItemChildComponents =
+  | MessageActionRow<MessageActionRowComponent>
+  | SectionComponent
+  | TextDisplayComponent
+  | MediaGalleryComponent
+  | FileComponent
+  | SeparatorComponent;
+
+export type CollapsibleItemChildComponentOptions = Required<BaseMessageComponentOptions> &
+  (
+    | MessageActionRowOptions
+    | SectionComponentOptions
+    | TextDisplayComponentOptions
+    | MediaGalleryComponentOptions
+    | FileComponentOptions
+    | SeparatorComponentOptions
+  );
+
+export type CollapsibleItemChildComponentResolvable =
+  | CollapsibleItemChildComponents
+  | CollapsibleItemChildComponentOptions
+  | APIActionRowComponent<APIComponentInMessageActionRow>
+  | APISectionComponent
+  | APITextDisplayComponent
+  | APIMediaGalleryComponent
+  | APIFileComponent
+  | APISeparatorComponent;
+
+export interface CollapsibleItemOptions {
+  label?: string;
+  description?: string;
+  expanded?: boolean;
+  components?: CollapsibleItemChildComponentResolvable[];
+}
+
+export type CollapsibleItemResolvable = CollapsibleItem | CollapsibleItemOptions | APICollapsibleItem;
+
+export class CollapsibleItem {
+  public constructor(data?: CollapsibleItem | CollapsibleItemOptions | APICollapsibleItem);
+  public label: string | null;
+  public description: string | null;
+  public expanded: boolean;
+  public components: CollapsibleItemChildComponents[];
+  public setLabel(label: string): this;
+  public setDescription(description: string): this;
+  public setExpanded(expanded?: boolean): this;
+  public addComponents(
+    ...components: CollapsibleItemChildComponentResolvable[] | CollapsibleItemChildComponentResolvable[][]
+  ): this;
+  public setComponents(
+    ...components: CollapsibleItemChildComponentResolvable[] | CollapsibleItemChildComponentResolvable[][]
+  ): this;
+  public spliceComponents(
+    index: number,
+    deleteCount: number,
+    ...components: CollapsibleItemChildComponentResolvable[] | CollapsibleItemChildComponentResolvable[][]
+  ): this;
+  public toJSON(): APICollapsibleItem;
+  public static create(data: CollapsibleItemResolvable, client?: Client): CollapsibleItem;
+}
+
+export interface CollapsibleComponentOptions extends BaseMessageComponentOptions {
+  id?: number;
+  items?: CollapsibleItemResolvable[];
+}
+
+export class CollapsibleComponent extends BaseMessageComponentV2 {
+  public constructor(data?: CollapsibleComponent | CollapsibleComponentOptions | APICollapsibleComponent);
+  public type: 'COLLAPSIBLE';
+  public id?: number;
+  public items: CollapsibleItem[];
+  public setId(id: number): this;
+  public addItems(...items: CollapsibleItemResolvable[] | CollapsibleItemResolvable[][]): this;
+  public setItems(...items: CollapsibleItemResolvable[] | CollapsibleItemResolvable[][]): this;
+  public spliceItems(
+    index: number,
+    deleteCount: number,
+    ...items: CollapsibleItemResolvable[] | CollapsibleItemResolvable[][]
+  ): this;
+  public toJSON(): APICollapsibleComponent;
+}
+
+// TODO: remove when discord-api-types has it
+interface APIMenuActionItemComponent {
+  type: MessageComponentTypes.MENU_ACTION_ITEM; // 26
+  id?: number;
+  custom_id?: string;
+  label: string;
+  style?: MenuActionItemStyles;
+  description?: string;
+  url?: string;
+  emoji?: APIPartialEmoji;
+  disabled?: boolean;
+}
+
+// TODO: remove when discord-api-types has it
+interface APIOverflowMenuGroup {
+  label?: string;
+  components: APIMenuActionItemComponent[];
+}
+
+// TODO: remove when discord-api-types has it
+interface APIOverflowMenuComponent {
+  type: MessageComponentTypes.OVERFLOW_MENU; // 25
+  id?: number;
+  groups: APIOverflowMenuGroup[];
+}
+
+export type MenuActionItemStyle = keyof typeof MenuActionItemStyles;
+
+export type MenuActionItemStyleResolvable = MenuActionItemStyle | MenuActionItemStyles;
+
+export interface BaseMenuActionItemOptions extends BaseMessageComponentOptions {
+  id?: number;
+  label?: string;
+  description?: string;
+  emoji?: EmojiIdentifierResolvable;
+  disabled?: boolean;
+}
+
+export interface LinkMenuActionItemOptions extends BaseMenuActionItemOptions {
+  style: 'LINK' | MenuActionItemStyles.LINK;
+  url: string;
+}
+
+export interface InteractionMenuActionItemOptions extends BaseMenuActionItemOptions {
+  style?: ExcludeEnum<typeof MenuActionItemStyles, 'LINK'>;
+  customId: string;
+}
+
+export type MenuActionItemComponentOptions = InteractionMenuActionItemOptions | LinkMenuActionItemOptions;
+
+export type MenuActionItemResolvable =
+  | MenuActionItemComponent
+  | MenuActionItemComponentOptions
+  | APIMenuActionItemComponent;
+
+export class MenuActionItemComponent extends BaseMessageComponentV2 {
+  public constructor(data?: MenuActionItemComponent | MenuActionItemComponentOptions | APIMenuActionItemComponent);
+  public id?: number;
+  public customId: string | null;
+  public label: string | null;
+  public style: MenuActionItemStyle | null;
+  public description: string | null;
+  public url: string | null;
+  public emoji: APIPartialEmoji | null;
+  public disabled: boolean;
+  public type: 'MENU_ACTION_ITEM';
+  public setId(id: number): this;
+  public setCustomId(customId: string): this;
+  public setLabel(label: string): this;
+  public setDescription(description: string): this;
+  public setStyle(style: MenuActionItemStyleResolvable): this;
+  public setURL(url: string): this;
+  public setEmoji(emoji: EmojiIdentifierResolvable): this;
+  public setDisabled(disabled?: boolean): this;
+  public toJSON(): APIMenuActionItemComponent;
+  private static resolveStyle(style: MenuActionItemStyleResolvable): MenuActionItemStyle;
+}
+
+export interface OverflowMenuGroupOptions {
+  label?: string;
+  components?: MenuActionItemResolvable[];
+}
+
+export type OverflowMenuGroupResolvable = OverflowMenuGroup | OverflowMenuGroupOptions | APIOverflowMenuGroup;
+
+export class OverflowMenuGroup {
+  public constructor(data?: OverflowMenuGroup | OverflowMenuGroupOptions | APIOverflowMenuGroup);
+  public label: string | null;
+  public components: MenuActionItemComponent[];
+  public setLabel(label: string): this;
+  public addComponents(...components: MenuActionItemResolvable[] | MenuActionItemResolvable[][]): this;
+  public setComponents(...components: MenuActionItemResolvable[] | MenuActionItemResolvable[][]): this;
+  public spliceComponents(
+    index: number,
+    deleteCount: number,
+    ...components: MenuActionItemResolvable[] | MenuActionItemResolvable[][]
+  ): this;
+  public toJSON(): APIOverflowMenuGroup;
+  public static create(data: OverflowMenuGroupResolvable, client?: Client): OverflowMenuGroup;
+}
+
+export interface OverflowMenuComponentOptions extends BaseMessageComponentOptions {
+  id?: number;
+  groups?: OverflowMenuGroupResolvable[];
+}
+
+export class OverflowMenuComponent extends BaseMessageComponentV2 {
+  public constructor(data?: OverflowMenuComponent | OverflowMenuComponentOptions | APIOverflowMenuComponent);
+  public type: 'OVERFLOW_MENU';
+  public id?: number;
+  public groups: OverflowMenuGroup[];
+  public setId(id: number): this;
+  public addGroups(...groups: OverflowMenuGroupResolvable[] | OverflowMenuGroupResolvable[][]): this;
+  public setGroups(...groups: OverflowMenuGroupResolvable[] | OverflowMenuGroupResolvable[][]): this;
+  public spliceGroups(
+    index: number,
+    deleteCount: number,
+    ...groups: OverflowMenuGroupResolvable[] | OverflowMenuGroupResolvable[][]
+  ): this;
+  public toJSON(): APIOverflowMenuComponent;
+}
+
+// TODO: remove when discord-api-types has it
+interface APIColorPickerComponent {
+  type: MessageComponentTypes.COLOR_PICKER; // 28
+  id?: number;
+  custom_id: string;
+  required?: boolean;
+  default?: number;
+}
+
+export interface ColorPickerComponentOptions extends BaseMessageComponentOptions {
+  id?: number;
+  customId: string;
+  required?: boolean;
+  default?: ColorResolvable;
+}
+
+export class ColorPickerComponent extends BaseMessageComponentV2 {
+  public constructor(data?: ColorPickerComponent | ColorPickerComponentOptions | APIColorPickerComponent);
+  public customId: string | null;
+  public id?: number;
+  public required: boolean;
+  public default: number | null;
+  public readonly hexDefault: HexColorString | null;
+  public type: 'COLOR_PICKER';
+  public setCustomId(customId: string): this;
+  public setId(id: number): this;
+  public setRequired(required?: boolean): this;
+  public setDefault(color: ColorResolvable | null): this;
+  public toJSON(): APIColorPickerComponent;
+}
+
 export class MessageButton extends BaseMessageComponent {
   public constructor(data?: MessageButton | MessageButtonOptions | APIButtonComponent);
   public customId: string | null;
@@ -2141,10 +2425,16 @@ export class MessageComponentInteraction<Cached extends CacheType = CacheType> e
   protected constructor(client: Client, data: RawMessageComponentInteractionData);
   public readonly component: CacheTypeReducer<
     Cached,
-    MessageActionRowComponent,
-    Exclude<APIMessageComponent, APIActionRowComponent<APIComponentInMessageActionRow>>,
-    MessageActionRowComponent | Exclude<APIMessageComponent, APIActionRowComponent<APIComponentInMessageActionRow>>,
-    MessageActionRowComponent | Exclude<APIMessageComponent, APIActionRowComponent<APIComponentInMessageActionRow>>
+    MessageActionRowComponent | MenuActionItemComponent,
+    Exclude<APIMessageComponent, APIActionRowComponent<APIComponentInMessageActionRow>> | APIMenuActionItemComponent,
+    | MessageActionRowComponent
+    | MenuActionItemComponent
+    | Exclude<APIMessageComponent, APIActionRowComponent<APIComponentInMessageActionRow>>
+    | APIMenuActionItemComponent,
+    | MessageActionRowComponent
+    | MenuActionItemComponent
+    | Exclude<APIMessageComponent, APIActionRowComponent<APIComponentInMessageActionRow>>
+    | APIMenuActionItemComponent
   >;
   public componentType: Exclude<MessageComponentType, 'ACTION_ROW'>;
   public customId: string;
@@ -2543,6 +2833,8 @@ export class ModalSubmitFieldsResolver<Cached extends CacheType = CacheType> {
   public getCheckboxGroupValues(customId: string, required: true): string[];
   public getCheckboxGroupValues(customId: string, required?: boolean): string[];
   public getCheckboxValue(customId: string): string | null;
+  public getColorPickerValue(customId: string, required: true): number;
+  public getColorPickerValue(customId: string, required?: boolean): number | null;
 }
 
 export interface ModalMessageModalSubmitInteraction<Cached extends CacheType = CacheType>
@@ -3860,6 +4152,7 @@ export const Constants: {
   InviteScopes: InviteScope[];
   MaxBulkDeletableMessageAge: 1_209_600_000;
   MembershipStates: EnumHolder<typeof MembershipStates>;
+  MenuActionItemStyles: EnumHolder<typeof MenuActionItemStyles>;
   MessageButtonStyles: EnumHolder<typeof MessageButtonStyles>;
   MessageReferenceType: EnumHolder<typeof MessageReferenceType>;
   MessageComponentTypes: EnumHolder<typeof MessageComponentTypes>;
@@ -5854,6 +6147,7 @@ interface Extendable {
   BaseCommandInteraction: typeof BaseCommandInteraction;
   CommandInteraction: typeof CommandInteraction;
   ButtonInteraction: typeof ButtonInteraction;
+  MenuActionItemInteraction: typeof MenuActionItemInteraction;
   SelectMenuInteraction: typeof SelectMenuInteraction;
   ContextMenuInteraction: typeof ContextMenuInteraction;
   MessageContextMenuInteraction: typeof MessageContextMenuInteraction;
@@ -6611,6 +6905,7 @@ export type MembershipState = keyof typeof MembershipStates;
 
 export type MessageActionRowComponent =
   | MessageButton
+  | OverflowMenuComponent
   | MessageSelectMenu
   | UserSelectMenu
   | RoleSelectMenu
@@ -6619,6 +6914,7 @@ export type MessageActionRowComponent =
 
 export type MessageActionRowComponentOptions =
   | (Required<BaseMessageComponentOptions> & MessageButtonOptions)
+  | (Required<BaseMessageComponentOptions> & OverflowMenuComponentOptions)
   | (Required<BaseMessageComponentOptions> & MessageSelectMenuOptions)
   | (Required<BaseMessageComponentOptions> & UserSelectMenuOptions)
   | (Required<BaseMessageComponentOptions> & RoleSelectMenuOptions)
@@ -6628,7 +6924,8 @@ export type MessageActionRowComponentOptions =
 export type MessageActionRowComponentResolvable =
   | MessageActionRowComponent
   | MessageActionRowComponentOptions
-  | APIComponentInMessageActionRow;
+  | APIComponentInMessageActionRow
+  | APIOverflowMenuComponent;
 
 export type ModalActionRowComponent = TextInputComponent;
 
@@ -6656,15 +6953,16 @@ export type SectionChildComponentResolvable =
   | SectionChildComponentOptions
   | APITextDisplayComponent;
 
-export type SectionAccessoryComponents = MessageButton | ThumbnailComponent;
+export type SectionAccessoryComponents = MessageButton | ThumbnailComponent | OverflowMenuComponent;
 
 export type SectionAccessoryComponentOptions = Required<BaseMessageComponentOptions> &
-  (MessageButtonOptions | ThumbnailComponentOptions);
+  (MessageButtonOptions | ThumbnailComponentOptions | OverflowMenuComponentOptions);
 
 export type SectionAccessoryComponentResolvable =
   | SectionAccessoryComponents
   | SectionAccessoryComponentOptions
-  | APISectionAccessoryComponent;
+  | APISectionAccessoryComponent
+  | APIOverflowMenuComponent;
 
 export interface SectionComponentOptions extends BaseMessageComponentOptions {
   components?: SectionChildComponentResolvable[];
@@ -6678,7 +6976,8 @@ export type ContainerChildComponents =
   | SectionComponent
   | MediaGalleryComponent
   | SeparatorComponent
-  | FileComponent;
+  | FileComponent
+  | CollapsibleComponent;
 
 export type ContainerChildComponentOptions = Required<BaseMessageComponentOptions> &
   (
@@ -6688,12 +6987,14 @@ export type ContainerChildComponentOptions = Required<BaseMessageComponentOption
     | MediaGalleryComponentOptions
     | SeparatorComponentOptions
     | FileComponentOptions
+    | CollapsibleComponentOptions
   );
 
 export type ContainerChildComponentResolvable =
   | ContainerChildComponents
   | ContainerChildComponentOptions
-  | APIComponentInContainer;
+  | APIComponentInContainer
+  | APICollapsibleComponent;
 
 export interface ContainerComponentOptions extends BaseMessageComponentOptions {
   components?: ContainerChildComponentResolvable[];
@@ -6710,7 +7011,8 @@ export type LabelChildComponents =
   | FileUploadComponent
   | RadioGroupComponent
   | CheckboxGroupComponent
-  | CheckboxComponent;
+  | CheckboxComponent
+  | ColorPickerComponent;
 
 export type LabelChildComponentOptions = Required<BaseMessageComponentOptions> &
   (
@@ -6724,9 +7026,14 @@ export type LabelChildComponentOptions = Required<BaseMessageComponentOptions> &
     | RadioGroupComponentOptions
     | CheckboxGroupComponentOptions
     | CheckboxComponentOptions
+    | ColorPickerComponentOptions
   );
 
-export type LabelChildComponentResolvable = LabelChildComponents | LabelChildComponentOptions | APIComponentInLabel;
+export type LabelChildComponentResolvable =
+  | LabelChildComponents
+  | LabelChildComponentOptions
+  | APIComponentInLabel
+  | APIColorPickerComponent;
 
 export interface LabelComponentOptions extends BaseMessageComponentOptions {
   component?: LabelChildComponentResolvable;
@@ -6787,7 +7094,11 @@ export type MessageComponent =
   | RoleSelectMenu
   | MentionableSelectMenu
   | ChannelSelectMenu
-  | SectionComponent;
+  | SectionComponent
+  | CollapsibleComponent
+  | OverflowMenuComponent
+  | MenuActionItemComponent
+  | ColorPickerComponent;
 
 export type MessageComponentCollectorOptions<T extends MessageComponentInteraction | ModalSubmitInteraction> = Omit<
   InteractionCollectorOptions<T>,
@@ -6805,7 +7116,11 @@ export type MessageComponentOptions =
   | UserSelectMenuOptions
   | RoleSelectMenuOptions
   | MentionableSelectMenuOptions
-  | ChannelSelectMenuOptions;
+  | ChannelSelectMenuOptions
+  | CollapsibleComponentOptions
+  | OverflowMenuComponentOptions
+  | MenuActionItemComponentOptions
+  | ColorPickerComponentOptions;
 
 export type MessageComponentType = keyof typeof MessageComponentTypes;
 
@@ -7119,7 +7434,7 @@ export type OverwriteResolvable = PermissionOverwrites | OverwriteData;
 
 export type OverwriteType = 'member' | 'role';
 
-export interface BaseModalData<Type extends ComponentType> {
+export interface BaseModalData<Type extends ComponentType | MessageComponentTypes> {
   customId: string;
   id: number;
   type: Type;
@@ -7171,13 +7486,19 @@ export interface CheckboxModalData extends BaseModalData<ComponentType.Checkbox>
   value: boolean | null;
 }
 
+export interface ColorPickerModalData extends BaseModalData<MessageComponentTypes.COLOR_PICKER> {
+  customId: string;
+  value: number | null;
+}
+
 export type ModalData =
   | SelectMenuModalData
   | TextInputModalData
   | FileUploadModalData
   | RadioGroupModalData
   | CheckboxGroupModalData
-  | CheckboxModalData;
+  | CheckboxModalData
+  | ColorPickerModalData;
 
 export interface ModalLabelData extends BaseModalData<ComponentType.Label> {
   component: ModalData;

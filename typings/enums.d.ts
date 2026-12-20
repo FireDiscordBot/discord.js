@@ -192,6 +192,12 @@ export const enum MessageButtonStyles {
   LINK = 5,
 }
 
+export const enum MenuActionItemStyles {
+  DEFAULT = 1,
+  DANGER = 2,
+  LINK = 3,
+}
+
 export const enum SeparatorComponentSpacing {
   SMALL = 1,
   LARGE = 2,
@@ -224,6 +230,10 @@ export const enum MessageComponentTypes {
   RADIO_GROUP = 21,
   CHECKBOX_GROUP = 22,
   CHECKBOX = 23,
+  COLLAPSIBLE = 24,
+  OVERFLOW_MENU = 25,
+  MENU_ACTION_ITEM = 26,
+  COLOR_PICKER = 28,
 }
 
 export const enum MFALevels {

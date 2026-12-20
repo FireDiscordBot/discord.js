@@ -282,6 +282,17 @@ class Interaction extends Base {
   }
 
   /**
+   * Indicates whether this interaction is a {@link MenuActionItemInteraction}.
+   * @returns {boolean}
+   */
+  isMenuActionItem() {
+    return (
+      InteractionTypes[this.type] === InteractionTypes.MESSAGE_COMPONENT &&
+      MessageComponentTypes[this.componentType] === MessageComponentTypes.MENU_ACTION_ITEM
+    );
+  }
+
+  /**
    * Indicates whether this interaction is a {@link SelectMenuInteraction}.
    * @returns {boolean}
    */

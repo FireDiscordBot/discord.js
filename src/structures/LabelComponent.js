@@ -19,6 +19,7 @@ class LabelComponent extends BaseMessageComponentV2 {
    * * RadioGroupComponent
    * * CheckboxGroupComponent
    * * CheckboxComponent
+   * * ColorPickerComponent
    * @typedef {
    * TextInputComponent |
    * MessageSelectMenu |
@@ -28,21 +29,23 @@ class LabelComponent extends BaseMessageComponentV2 {
    * ChannelSelectMenu |
    * RadioGroupComponent |
    * CheckboxGroupComponent |
-   * CheckboxComponent
+   * CheckboxComponent |
+   * ColorPickerComponent
    * } LabelChildComponents
    */
 
   /**
    * Options for a component that can be placed within a label.
-   * * MessageActionRowOptions
-   * * TextDisplayComponentOptions
-   * * SectionComponentOptions
-   * * MediaGalleryComponentOptions
-   * * SeparatorComponentOptions
-   * * FileComponentOptions
+   * * TextInputComponentOptions
+   * * MessageSelectMenuOptions
+   * * UserSelectMenuOptions
+   * * RoleSelectMenuOptions
+   * * MentionableSelectMenuOptions
+   * * ChannelSelectMenuOptions
    * * RadioGroupComponentOptions
    * * CheckboxGroupComponentOptions
    * * CheckboxComponentOptions
+   * * ColorPickerComponentOptions
    * @typedef {
    * TextInputComponentOptions |
    * MessageSelectMenuOptions |
@@ -52,7 +55,8 @@ class LabelComponent extends BaseMessageComponentV2 {
    * ChannelSelectMenuOptions |
    * RadioGroupComponentOptions |
    * CheckboxGroupComponentOptions |
-   * CheckboxComponentOptions
+   * CheckboxComponentOptions |
+   * ColorPickerComponentOptions
    * } LabelChildComponentOptions
    */
 

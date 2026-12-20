@@ -108,7 +108,7 @@ class BaseMessageComponent {
       }
       case MessageComponentTypes.SECTION: {
         const SectionComponent = require('./SectionComponent');
-        component = data instanceof SectionComponent ? data : new SectionComponent(data);
+        component = data instanceof SectionComponent ? data : new SectionComponent(data, client);
         break;
       }
       case MessageComponentTypes.TEXT_DISPLAY: {
@@ -138,12 +138,12 @@ class BaseMessageComponent {
       }
       case MessageComponentTypes.CONTAINER: {
         const ContainerComponent = require('./ContainerComponent');
-        component = data instanceof ContainerComponent ? data : new ContainerComponent(data);
+        component = data instanceof ContainerComponent ? data : new ContainerComponent(data, client);
         break;
       }
       case MessageComponentTypes.LABEL: {
         const LabelComponent = require('./LabelComponent');
-        component = data instanceof LabelComponent ? data : new LabelComponent(data);
+        component = data instanceof LabelComponent ? data : new LabelComponent(data, client);
         break;
       }
       case MessageComponentTypes.FILE_UPLOAD: {
@@ -166,6 +166,26 @@ class BaseMessageComponent {
         component = data instanceof CheckboxComponent ? data : new CheckboxComponent(data);
         break;
       }
+      case MessageComponentTypes.COLLAPSIBLE: {
+        const CollapsibleComponent = require('./CollapsibleComponent');
+        component = data instanceof CollapsibleComponent ? data : new CollapsibleComponent(data, client);
+        break;
+      }
+      case MessageComponentTypes.OVERFLOW_MENU: {
+        const OverflowMenuComponent = require('./OverflowMenuComponent');
+        component = data instanceof OverflowMenuComponent ? data : new OverflowMenuComponent(data, client);
+        break;
+      }
+      case MessageComponentTypes.MENU_ACTION_ITEM: {
+        const MenuActionItemComponent = require('./MenuActionItemComponent');
+        component = data instanceof MenuActionItemComponent ? data : new MenuActionItemComponent(data);
+        break;
+      }
+      case MessageComponentTypes.COLOR_PICKER: {
+        const ColorPickerComponent = require('./ColorPickerComponent');
+        component = data instanceof ColorPickerComponent ? data : new ColorPickerComponent(data);
+        break;
+      }
       default:
         if (client) {
           client.emit(Events.DEBUG, `[BaseMessageComponent] Received component with unknown type: ${data.type}`);
@@ -184,6 +204,28 @@ class BaseMessageComponent {
    */
   static resolveType(type) {
     return typeof type === 'string' ? type : MessageComponentTypes[type];
+  }
+
+  /**
+   * Recursively finds a component by custom id across nested component trees
+   * @param {Array<Object>} components The components to search
+   * @param {string} customId The custom id to search for
+   * @returns {?Object}
+   * @private
+   */
+  static findByCustomId(components, customId) {
+    if (!Array.isArray(components)) return undefined;
+    for (const component of components) {
+      if (!component) continue;
+      if ((component.customId ?? component.custom_id) === customId) return component;
+      const nested =
+        BaseMessageComponent.findByCustomId(component.components, customId) ??
+        (component.accessory ? BaseMessageComponent.findByCustomId([component.accessory], customId) : undefined) ??
+        BaseMessageComponent.findByCustomId(component.items, customId) ??
+        BaseMessageComponent.findByCustomId(component.groups, customId);
+      if (nested) return nested;
+    }
+    return undefined;
   }
 }
 

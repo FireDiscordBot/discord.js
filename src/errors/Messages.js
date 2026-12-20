@@ -72,6 +72,15 @@ const Messages = {
 
   FILE_UPLOAD_CUSTOM_ID: 'FileUploadComponent customId must be a string',
 
+  COLLAPSIBLE_ITEM_LABEL: 'CollapsibleItem label must be a string',
+  COLLAPSIBLE_ITEM_DESCRIPTION: 'CollapsibleItem description must be a string',
+  OVERFLOW_MENU_GROUP_LABEL: 'OverflowMenuGroup label must be a string',
+  MENU_ACTION_ITEM_CUSTOM_ID: 'MenuActionItemComponent customId must be a string',
+  MENU_ACTION_ITEM_LABEL: 'MenuActionItemComponent label must be a string',
+  MENU_ACTION_ITEM_DESCRIPTION: 'MenuActionItemComponent description must be a string',
+  MENU_ACTION_ITEM_URL: 'MenuActionItemComponent URL must be a string',
+  COLOR_PICKER_CUSTOM_ID: 'ColorPickerComponent customId must be a string',
+
   USER_BANNER_NOT_FETCHED: "You must fetch this user's banner before trying to generate its URL!",
   MEMBER_BANNER_NOT_FETCHED: "You must fetch this member's banner before trying to generate its URL!",
   USER_NO_DM_CHANNEL: 'No DM Channel exists!',

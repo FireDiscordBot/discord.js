@@ -156,7 +156,12 @@ class MessagePayload {
 
     const components = this.options.components?.map(c => {
       const instance = BaseMessageComponent.create(c);
-      if (instance instanceof BaseMessageComponentV2) flags |= MessageFlags.FLAGS.IS_COMPONENTS_V2;
+      if (
+        instance instanceof BaseMessageComponentV2 ||
+        instance.components?.some(child => child instanceof BaseMessageComponentV2)
+      ) {
+        flags |= MessageFlags.FLAGS.IS_COMPONENTS_V2;
+      }
       return instance.toJSON();
     });
 

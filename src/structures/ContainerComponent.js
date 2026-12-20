@@ -12,18 +12,20 @@ class ContainerComponent extends BaseMessageComponentV2 {
   /**
    * Components that can be placed in a container
    * * MessageActionRow
-   * * TextDiplayComponent
+   * * TextDisplayComponent
    * * SectionComponent
    * * MediaGalleryComponent
    * * SeparatorComponent
    * * FileComponent
+   * * CollapsibleComponent
    * @typedef {
    * MessageActionRow |
    * TextDisplayComponent |
    * SectionComponent |
    * MediaGalleryComponent |
    * SeparatorComponent |
-   * FileComponent
+   * FileComponent |
+   * CollapsibleComponent
    * } ContainerChildComponents
    */
 
@@ -35,13 +37,15 @@ class ContainerComponent extends BaseMessageComponentV2 {
    * * MediaGalleryComponentOptions
    * * SeparatorComponentOptions
    * * FileComponentOptions
-   * * @typedef {
+   * * CollapsibleComponentOptions
+   * @typedef {
    * MessageActionRowOptions |
    * TextDisplayComponentOptions |
    * SectionComponentOptions |
    * MediaGalleryComponentOptions |
    * SeparatorComponentOptions |
-   * FileComponentOptions
+   * FileComponentOptions |
+   * CollapsibleComponentOptions
    * } ContainerChildComponentOptions
    */
 
@@ -81,7 +85,7 @@ class ContainerComponent extends BaseMessageComponentV2 {
      * The components in this section
      * @type {SectionChildComponents[]}
      */
-    this.components = data.components?.map(c => BaseMessageComponentV2.create(c, client)) ?? [];
+    this.components = data.components?.map(c => BaseMessageComponentV2.create(c, client)).filter(Boolean) ?? [];
 
     /**
      * The color of this container

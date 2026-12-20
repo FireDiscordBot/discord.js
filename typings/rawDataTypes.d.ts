@@ -157,6 +157,11 @@ export type RawInteractionData = GatewayInteractionCreateDispatchData;
 export type RawCommandInteractionData = APIApplicationCommandInteraction;
 export type RawMessageComponentInteractionData = APIMessageComponentInteraction;
 export type RawMessageButtonInteractionData = APIMessageButtonInteractionData;
+export type RawMessageMenuActionItemInteractionData = {
+  component_type: 26;
+  id?: number;
+  custom_id: string;
+};
 export type RawMessageSelectMenuInteractionData = APIMessageSelectMenuInteractionData;
 
 export type RawTextInputComponentData = APITextInputComponent;

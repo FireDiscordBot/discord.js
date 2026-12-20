@@ -1514,6 +1514,11 @@ exports.MessageComponentTypes = createEnum([
   'RADIO_GROUP',
   'CHECKBOX_GROUP',
   'CHECKBOX',
+  'COLLAPSIBLE',
+  'OVERFLOW_MENU',
+  'MENU_ACTION_ITEM',
+  null,
+  'COLOR_PICKER',
 ]);
 
 /**
@@ -1527,6 +1532,16 @@ exports.MessageComponentTypes = createEnum([
  * @see {@link https://discord.com/developers/docs/interactions/message-components#button-object-button-styles}
  */
 exports.MessageButtonStyles = createEnum([null, 'PRIMARY', 'SECONDARY', 'SUCCESS', 'DANGER', 'LINK']);
+
+/**
+ * The style of a menu action item
+ * * DEFAULT
+ * * DANGER
+ * * LINK
+ * @typedef {string} MenuActionItemStyle
+ * @see {@link https://discord.com/developers/docs/components/reference#menu-action-item-menu-action-item-styles}
+ */
+exports.MenuActionItemStyles = createEnum([null, 'DEFAULT', 'DANGER', 'LINK']);
 
 /**
  * The spacing of a separator component
@@ -1734,6 +1749,7 @@ function createEnum(keys) {
  * @property {number} MaxBulkDeletableMessageAge Max bulk deletable message age
  * @property {Object<MembershipState, number>} MembershipStates The value set for a team members membership state.
  * @property {Object<MessageButtonStyle, number>} MessageButtonStyles The style of a message button.
+ * @property {Object<MenuActionItemStyle, number>} MenuActionItemStyles The style of a menu action item.
  * @property {Object<SeparatorSpacingValue, number>} SeparatorSpacing The spacing of a separator component.
  * @property {Object<MessageComponentType, number>} MessageComponentTypes The type of a message component.
  * @property {MessageType[]} MessageTypes The type of a {@link Message} object.

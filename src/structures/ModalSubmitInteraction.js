@@ -147,7 +147,7 @@ class ModalSubmitInteraction extends Interaction {
     // NOTE: text display do not have custom IDs
     if (rawComponent.custom_id) data.customId = rawComponent.custom_id;
 
-    if (rawComponent.value) data.value = rawComponent.value;
+    if ('value' in rawComponent) data.value = rawComponent.value;
 
     if (rawComponent.values) {
       data.values = rawComponent.values;

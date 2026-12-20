@@ -24,7 +24,7 @@ class Modal {
      * A list of MessageActionRows in the modal
      * @type {MessageActionRow[]}
      */
-    this.components = data.components?.map(c => BaseMessageComponent.create(c, client)) ?? [];
+    this.components = data.components?.map(c => BaseMessageComponent.create(c, client)).filter(Boolean) ?? [];
 
     /**
      * A unique string to be sent in the interaction when submitted

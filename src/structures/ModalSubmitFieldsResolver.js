@@ -255,6 +255,16 @@ class ModalSubmitFieldsResolver {
   getCheckboxValue(customId) {
     return this._getTypedComponent(customId, [MessageComponentTypes.CHECKBOX], ['value'], false).value;
   }
+
+  /**
+   * Gets the value of a color picker component given a custom id
+   * @param {string} customId The custom id of the color picker component
+   * @param {boolean} [required=false] Whether to throw an error if the component value is not found or empty
+   * @returns {?number}
+   */
+  getColorPickerValue(customId, required = false) {
+    return this._getTypedComponent(customId, [MessageComponentTypes.COLOR_PICKER], ['value'], required).value ?? null;
+  }
 }
 
 module.exports = ModalSubmitFieldsResolver;

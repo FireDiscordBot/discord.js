@@ -168,7 +168,7 @@ class Message extends Base {
        * A list of MessageActionRows in the message
        * @type {MessageActionRow[]}
        */
-      this.components = data.components.map(c => BaseMessageComponent.create(c, this.client));
+      this.components = data.components.map(c => BaseMessageComponent.create(c, this.client)).filter(Boolean);
     } else {
       this.components = this.components?.slice() ?? [];
     }
@@ -1023,7 +1023,7 @@ class Message extends Base {
    * @returns {?MessageActionRowComponent}
    */
   resolveComponent(customId) {
-    return this.components.flatMap(row => row.components).find(component => component.customId === customId) ?? null;
+    return BaseMessageComponent.findByCustomId(this.components, customId) ?? null;
   }
 
   /**

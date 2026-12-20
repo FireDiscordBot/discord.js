@@ -24,14 +24,20 @@ class SectionComponent extends BaseMessageComponentV2 {
    * Accessory components that can be placed within a section
    * * MessageButton
    * * ThumbnailComponent
-   * @typedef {MessageButton|ThumbnailComponent} SectionAccessoryComponents
+   * * OverflowMenuComponent
+   * @typedef {MessageButton|ThumbnailComponent|OverflowMenuComponent} SectionAccessoryComponents
    */
 
   /**
    * Options for accessories that can be placed within a section
    * * MessageButtonOptions
    * * ThumbnailComponentOptions
-   * @typedef {MessageButtonOptions|ThumbnailComponentOptions} SectionAccessoryComponentOptions
+   * * OverflowMenuComponentOptions
+   * @typedef {
+   * MessageButtonOptions |
+   * ThumbnailComponentOptions |
+   * OverflowMenuComponentOptions
+   * } SectionAccessoryComponentOptions
    */
 
   /**
@@ -75,7 +81,7 @@ class SectionComponent extends BaseMessageComponentV2 {
      * The components in this section
      * @type {SectionChildComponents[]}
      */
-    this.components = data.components?.map(c => BaseMessageComponentV2.create(c, client)) ?? [];
+    this.components = data.components?.map(c => BaseMessageComponentV2.create(c, client)).filter(Boolean) ?? [];
 
     /**
      * The accessory of this section

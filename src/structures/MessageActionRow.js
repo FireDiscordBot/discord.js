@@ -13,7 +13,8 @@ class MessageActionRow extends BaseMessageComponent {
    * * MessageButton
    * * MessageSelectMenu
    * * TextInputComponent
-   * @typedef {MessageButton|MessageSelectMenu|TextInputComponent} MessageActionRowComponent
+   * * OverflowMenuComponent
+   * @typedef {MessageButton|MessageSelectMenu|TextInputComponent|OverflowMenuComponent} MessageActionRowComponent
    */
 
   /**
@@ -21,7 +22,13 @@ class MessageActionRow extends BaseMessageComponent {
    * * MessageButtonOptions
    * * MessageSelectMenuOptions
    * * TextInputComponentOptions
-   * @typedef {MessageButtonOptions|MessageSelectMenuOptions|TextInputComponentOptions} MessageActionRowComponentOptions
+   * * OverflowMenuComponentOptions
+   * @typedef {
+   * MessageButtonOptions |
+   * MessageSelectMenuOptions |
+   * TextInputComponentOptions |
+   * OverflowMenuComponentOptions
+   * } MessageActionRowComponentOptions
    */
 
   /**
@@ -48,7 +55,7 @@ class MessageActionRow extends BaseMessageComponent {
      * The components in this action row
      * @type {MessageActionRowComponent[]}
      */
-    this.components = data.components?.map(c => BaseMessageComponent.create(c, client)) ?? [];
+    this.components = data.components?.map(c => BaseMessageComponent.create(c, client)).filter(Boolean) ?? [];
   }
 
   /**

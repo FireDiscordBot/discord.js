@@ -28,6 +28,7 @@
  * * **`BaseCommandInteraction`**
  * * **`CommandInteraction`**
  * * **`ButtonInteraction`**
+ * * **`MenuActionItemInteraction`**
  * * **`StageInstance`**
  * * **`SelectMenuInteraction`**
  * * **`ContextMenuInteraction`**
@@ -131,6 +132,7 @@ const structures = {
   BaseCommandInteraction: require('../structures/BaseCommandInteraction'),
   CommandInteraction: require('../structures/CommandInteraction'),
   ButtonInteraction: require('../structures/ButtonInteraction'),
+  MenuActionItemInteraction: require('../structures/MenuActionItemInteraction'),
   SelectMenuInteraction: require('../structures/SelectMenuInteraction'),
   ContextMenuInteraction: require('../structures/ContextMenuInteraction'),
   MessageContextMenuInteraction: require('../structures/MessageContextMenuInteraction'),

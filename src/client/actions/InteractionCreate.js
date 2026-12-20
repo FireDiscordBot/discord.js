@@ -45,6 +45,9 @@ class InteractionCreateAction extends Action {
           case MessageComponentTypes.BUTTON:
             InteractionType = Structures.get('ButtonInteraction');
             break;
+          case MessageComponentTypes.MENU_ACTION_ITEM:
+            InteractionType = Structures.get('MenuActionItemInteraction');
+            break;
           case MessageComponentTypes.SELECT_MENU:
           case MessageComponentTypes.USER_SELECT:
           case MessageComponentTypes.ROLE_SELECT:
